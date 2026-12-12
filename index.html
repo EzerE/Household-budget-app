@@ -57,6 +57,18 @@ details{margin-top:10px;color:var(--mut)}details .row{margin-top:8px}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
 nav button{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mut);min-height:52px}
 nav button span{font-size:20px}nav .on{color:var(--acc);font-weight:600}
+.item{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.item.lifted{opacity:.35}
+.ghost{position:fixed;left:0;top:0;z-index:30;pointer-events:none;background:var(--card);border:1px solid var(--acc);border-radius:14px;padding:0 12px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.sec.hot,.dz.hot{outline:2px solid var(--acc);border-radius:14px}
+.dz{padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+#dropbar{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;background:var(--card);border-top:1px solid var(--line);z-index:15}
+#dropbar[hidden],#modal[hidden]{display:none}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:16px}
+.mcard{background:var(--card);border-radius:20px;padding:16px;width:100%;max-width:520px;max-height:90vh;overflow:auto}
+.mcard h2{margin:0 0 12px}
+.fld{display:block;margin-bottom:10px}.fld span{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -78,9 +90,11 @@ nav button span{font-size:20px}nav .on{color:var(--acc);font-weight:600}
   <div id="out"></div>
 </main>
 <nav id="nav"></nav>
+<div id="dropbar" hidden></div>
+<div id="modal" hidden></div>
 <script>
 const $=s=>document.querySelector(s);
-const VER='v0.6',VERDATE='2026-12-12';
+const VER='v0.7',VERDATE='2026-12-12';
 const CATS=['produce','dairy','meat','bakery','pantry','frozen','drinks','cleaning','household','other'];
 const KW={produce:'apple banana tomato cucumber lettuce onion potato carrot lemon pepper garlic fruit עגבני מלפפון בצל תפוח בננה חסה גזר לימון פלפל שום פירות ירק',dairy:'milk cheese yogurt yoghurt butter cream egg חלב גבינה יוגורט חמאה שמנת ביצ קוטג',meat:'chicken beef fish meat salmon turkey עוף בשר דג סלמון הודו שניצל',bakery:'bread pita bagel cake roll לחם פיתה בגט עוג לחמני',pantry:'rice pasta flour sugar oil salt cereal beans אורז פסטה קמח סוכר שמן מלח דגני',frozen:'frozen ice גלידה קפוא',drinks:'water juice coffee tea beer wine soda מים מיץ קפה תה בירה יין',cleaning:'soap detergent bleach shampoo סבון אבקת מנקה שמפו',household:'paper foil bag battery bulb נייר שקית סוללה'};
 const SL=[['onion potato בצל תפוחי',30],['lettuce חסה',5],['tomato cucumber עגבני מלפפון',7],['banana בננה',5],['apple תפוח',21],['carrot גזר',21],['lemon לימון',21],['milk חלב',14],['yogurt yoghurt יוגורט',14],['cream שמנת',10],['cheese גבינה',30],['egg ביצ',28],['butter חמאה',60],['pita פיתה',4],['bread לחם',5]];
@@ -92,6 +106,8 @@ Object.assign(T.en,{setup:'Connect your Google Sheet in Settings.',conn:'Connect
 Object.assign(T.he,{setup:'חברו את הגיליון של גוגל בהגדרות.',conn:'חיבור',url:'כתובת ה־Web app‏ (https://script.google.com/…)',key:'מפתח סודי',save:'שמירה וחיבור מחדש'});
 Object.assign(T.en,{bystore:'By store',bycat:'By category',anystore:'Any store',newstore:'New store name',addstore:'+ Store'});
 Object.assign(T.he,{bystore:'לפי חנות',bycat:'לפי קטגוריה',anystore:'כל חנות',newstore:'שם החנות החדשה',addstore:'+ חנות'});
+Object.assign(T.en,{edit:'Edit item',nameL:'Name',qtyL:'Quantity',unitL:'Unit',catL:'Category',storeL:'Store',savebtn:'Save',cancel:'Cancel'});
+Object.assign(T.he,{edit:'עריכת פריט',nameL:'שם',qtyL:'כמות',unitL:'יחידה',catL:'קטגוריה',storeL:'חנות',savebtn:'שמירה',cancel:'ביטול'});
 let cfg={};try{cfg=JSON.parse(localStorage.getItem('cfg')||'{}')}catch(e){}
 let lang=(navigator.language||'').slice(0,2)==='he'?'he':'en';try{lang=localStorage.getItem('lang')||lang}catch(e){}
 const t=k=>T[lang][k];
@@ -219,6 +235,66 @@ function renderStores(){
   allStores().forEach(s=>box.append(btn('chip'+(s===cur?' on':''),s,()=>{selStore=selStore===s?null:s;renderStores()})));
   box.append(btn('chip',t('addstore'),()=>{const n=(prompt(t('newstore'))||'').trim();if(n){selStore=n;renderStores()}}));
 }
+let drag=null,lastDrag=0;
+function closeEdit(){$('#modal').hidden=true}
+function openEdit(x){
+  const m=$('#modal');m.textContent='';m.hidden=false;m.onclick=e=>{if(e.target===m)closeEdit()};
+  const card=mk('div','mcard');card.append(mk('h2','',t('edit')));
+  const f=(label,el)=>{const w=mk('label','fld');w.append(mk('span','',label),el);card.append(w);return el};
+  const nm=f(t('nameL'),mk('input'));nm.value=x.name;nm.dir='auto';
+  const q=f(t('qtyL'),mk('input'));q.type='number';q.min=1;q.value=x.qty||1;q.inputMode='numeric';
+  const un=f(t('unitL'),mk('input'));un.value=x.unit||'';un.dir='auto';
+  const ct=f(t('catL'),mk('select'));CATS.forEach(c=>{const o=mk('option','',t('cat')[c]);o.value=c;ct.append(o)});ct.value=x.cat||'other';
+  const st=f(t('storeL'),mk('input'));st.value=x.store||'';st.dir='auto';st.setAttribute('list','storelist');
+  const dl=mk('datalist');dl.id='storelist';allStores().forEach(v=>{const o=mk('option');o.value=v;dl.append(o)});card.append(dl);
+  const bar=mk('div','bar');
+  bar.append(btn('',t('cancel'),closeEdit),btn('go',t('savebtn'),async()=>{
+    const d={name:nm.value.trim()||x.name,qty:Number(q.value)||1,unit:un.value.trim(),cat:ct.value,store:st.value.trim()};
+    closeEdit();await upd('list',x.id,d);
+    const it=getItem(d.name);
+    if(it)await upd('items',it.id,{cat:d.cat,store:d.store});
+    else await db.collection('items').add({name:d.name,n:1,t:Date.now(),cat:d.cat,store:d.store,buys:[]}).catch(fail);
+  }));
+  card.append(bar);m.append(card);
+}
+function moveToStore(x,s){upd('list',x.id,{store:s});const it=getItem(x.name);if(it&&s)upd('items',it.id,{store:s})}
+function enableDrag(el,x){
+  let timer=null,sx=0,sy=0;
+  const cancel=()=>{clearTimeout(timer);timer=null};
+  el.addEventListener('touchstart',e=>{
+    if(e.touches.length!==1)return;const p=e.touches[0];sx=p.clientX;sy=p.clientY;
+    timer=setTimeout(()=>startDrag(el,x,sx,sy),350);
+  },{passive:true});
+  el.addEventListener('touchmove',e=>{
+    const p=e.touches[0];
+    if(drag&&drag.el===el){e.preventDefault();moveDrag(p.clientX,p.clientY);return}
+    if(timer&&Math.hypot(p.clientX-sx,p.clientY-sy)>10)cancel();
+  },{passive:false});
+  el.addEventListener('touchend',()=>{cancel();if(drag&&drag.el===el)endDrag(false)});
+  el.addEventListener('touchcancel',()=>{cancel();if(drag&&drag.el===el)endDrag(true)});
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+}
+function startDrag(el,x,px,py){
+  const g=el.cloneNode(true);g.className='ghost';g.style.width=el.offsetWidth+'px';document.body.append(g);
+  const bar=$('#dropbar');bar.textContent='';
+  allStores().concat(['']).forEach(v=>{const d=mk('div','dz',v||t('anystore'));d.dataset.store=v;bar.append(d)});bar.hidden=false;
+  el.classList.add('lifted');drag={el,x,g,over:null};
+  if(navigator.vibrate)navigator.vibrate(15);
+  moveDrag(px,py);
+}
+function moveDrag(px,py){
+  drag.g.style.transform='translate('+Math.max(0,px-drag.g.offsetWidth/2)+'px,'+(py-28)+'px)';
+  const e=document.elementFromPoint(px,py),tg=e&&e.closest?e.closest('[data-store]'):null;
+  if(drag.over&&drag.over!==tg)drag.over.classList.remove('hot');
+  if(tg)tg.classList.add('hot');drag.over=tg;
+}
+function endDrag(abort){
+  const d=drag;drag=null;lastDrag=Date.now();
+  d.g.remove();$('#dropbar').hidden=true;d.el.classList.remove('lifted');
+  if(d.over)d.over.classList.remove('hot');
+  if(!abort&&d.over){const v=d.over.dataset.store;if(v!==(d.x.store||''))moveToStore(d.x,v)}
+  render();
+}
 let manualCat=null;
 function renderCats(){
   const box=$('#cats');box.textContent='';
@@ -269,7 +345,7 @@ function renderList(box){
   [['store',t('bystore')],['cat',t('bycat')]].forEach(([k,n])=>sg.append(btn(groupBy===k?'on':'',n,()=>{groupBy=k;try{localStorage.setItem('gb',k)}catch(e){}render()})));
   box.append(sg);
   const rowOf=x=>{
-    const[r,n]=row(x,'list');r.append(n);if(x.qty>1)r.append(mk('span','pill','×'+x.qty));
+    const[r,n]=row(x,'list');n.style.cursor='pointer';n.onclick=()=>{if(Date.now()-lastDrag>500)openEdit(x)};r.append(n);if(groupBy==='store')enableDrag(r,x);if(x.qty>1)r.append(mk('span','pill','×'+x.qty));
     r.append(groupBy==='cat'?btn('cat',x.store||t('anystore'),()=>cycleStore(x)):btn('cat',t('cat')[x.cat||'other'],()=>cycleCat('list',x)),btn('ib x','✕',()=>del('list',x.id),'✕'));
     return r};
   const ci=x=>CATS.indexOf(x.cat||'other');
@@ -278,7 +354,7 @@ function renderList(box){
   }else{
     [...new Set(todo.map(x=>x.store||''))].sort((p,q)=>p===''?1:q===''?-1:p.localeCompare(q)).forEach(st=>{
       const gr=todo.filter(x=>(x.store||'')===st).sort((p,q)=>ci(p)-ci(q)||(p.t||0)-(q.t||0));
-      box.append(mk('h2','',st||t('anystore')));const c=mk('div','card');gr.forEach(x=>c.append(rowOf(x)));box.append(c)});
+      const sec=mk('div','sec');sec.dataset.store=st;sec.append(mk('h2','',st||t('anystore')));const c=mk('div','card');gr.forEach(x=>c.append(rowOf(x)));sec.append(c);box.append(sec)});
   }
   if(got.length){
     box.append(mk('h2','',t('bought')));const g=mk('div','card');
@@ -319,7 +395,7 @@ function renderSettings(box){
   box.append(cu,ck,sv,mk('h2','',t('ver')),Object.assign(mk('div','empty'),{textContent:'Home '+VER+' · '+VERDATE}));
 }
 function go(v){view=v;if(v!=='stock')filt=null;render();window.scrollTo(0,0)}
-function render(){
+function render(){if(drag)return;
   document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
   $('#q').placeholder=t('ph');$('#add').textContent=t('add');$('#more').textContent=t('more');$('#u').placeholder=t('unit');
   $('#addc').style.display=view==='list'||view==='stock'?'':'none';
