@@ -69,6 +69,7 @@ nav button span{font-size:20px}nav .on{color:var(--acc);font-weight:600}
       <button class="go" id="add"></button>
     </div>
     <div class="chips" id="cats"></div>
+    <div class="chips" id="stores"></div>
     <div class="chips" id="sug"></div>
     <details><summary id="more"></summary>
       <div class="row"><input id="u" dir="auto"><input id="e" type="date" aria-label="Expiry"></div>
@@ -79,7 +80,7 @@ nav button span{font-size:20px}nav .on{color:var(--acc);font-weight:600}
 <nav id="nav"></nav>
 <script>
 const $=s=>document.querySelector(s);
-const VER='v0.5',VERDATE='2026-11-24';
+const VER='v0.6',VERDATE='2026-12-12';
 const CATS=['produce','dairy','meat','bakery','pantry','frozen','drinks','cleaning','household','other'];
 const KW={produce:'apple banana tomato cucumber lettuce onion potato carrot lemon pepper garlic fruit עגבני מלפפון בצל תפוח בננה חסה גזר לימון פלפל שום פירות ירק',dairy:'milk cheese yogurt yoghurt butter cream egg חלב גבינה יוגורט חמאה שמנת ביצ קוטג',meat:'chicken beef fish meat salmon turkey עוף בשר דג סלמון הודו שניצל',bakery:'bread pita bagel cake roll לחם פיתה בגט עוג לחמני',pantry:'rice pasta flour sugar oil salt cereal beans אורז פסטה קמח סוכר שמן מלח דגני',frozen:'frozen ice גלידה קפוא',drinks:'water juice coffee tea beer wine soda מים מיץ קפה תה בירה יין',cleaning:'soap detergent bleach shampoo סבון אבקת מנקה שמפו',household:'paper foil bag battery bulb נייר שקית סוללה'};
 const SL=[['onion potato בצל תפוחי',30],['lettuce חסה',5],['tomato cucumber עגבני מלפפון',7],['banana בננה',5],['apple תפוח',21],['carrot גזר',21],['lemon לימון',21],['milk חלב',14],['yogurt yoghurt יוגורט',14],['cream שמנת',10],['cheese גבינה',30],['egg ביצ',28],['butter חמאה',60],['pita פיתה',4],['bread לחם',5]];
@@ -89,6 +90,8 @@ const T={en:{home:'Home',groceries:'Groceries',inventory:'Inventory',settings:'S
 he:{home:'בית',groceries:'קניות',inventory:'מלאי',settings:'הגדרות',tobuy:'לקנות',onlist:'ברשימה',low:'מלאי נמוך',runout:'עומד להיגמר',exp:'פג תוקף',soon:'בשבוע הקרוב',addsome:'הוסיפו משהו',toshared:'לרשימה המשותפת',sugg:'מוצע לרשימה',add:'הוספה',ph:'הוסיפו פריט…',more:'אפשרויות נוספות',unit:'יחידה (ק״ג, ליטר)',min:'נמוך מ־ (כמות)',recent:'אחרונים',nothing:'אין מה לקנות. הקלידו פריט למעלה.',empty:'עדיין ריק. הוסיפו מה שיש בבית.',bought:'נקנה',move:'העברה למלאי',clear:'ניקוי',lang:'שפה',showall:'הצג הכול',nosug:'אין הצעות עדיין. הן יופיעו אחרי כמה קניות.',later:'לא עכשיו',why:'בדרך כלל נקנה כל {d} ימים, לפני {l} ימים',lowwhy:'עומד להיגמר בבית',ver:'גרסה',err:'השמירה נכשלה. ייתכן שיש לך הרשאת צפייה בלבד.',sign:'התחברו ל־claude.ai כדי להשתמש בנתונים המשותפים.',slow:'עדיין אין חיבור לנתונים…',expl:'תוקף',hello:'משק בית משותף',cat:{produce:'פירות וירקות',dairy:'מוצרי חלב',meat:'בשר ודגים',bakery:'מאפים',pantry:'מזווה',frozen:'קפואים',drinks:'משקאות',cleaning:'ניקיון',household:'לבית',other:'אחר'}}};
 Object.assign(T.en,{setup:'Connect your Google Sheet in Settings.',conn:'Connection',url:'Web app URL (https://script.google.com/…)',key:'Secret key',save:'Save and reconnect'});
 Object.assign(T.he,{setup:'חברו את הגיליון של גוגל בהגדרות.',conn:'חיבור',url:'כתובת ה־Web app‏ (https://script.google.com/…)',key:'מפתח סודי',save:'שמירה וחיבור מחדש'});
+Object.assign(T.en,{bystore:'By store',bycat:'By category',anystore:'Any store',newstore:'New store name',addstore:'+ Store'});
+Object.assign(T.he,{bystore:'לפי חנות',bycat:'לפי קטגוריה',anystore:'כל חנות',newstore:'שם החנות החדשה',addstore:'+ חנות'});
 let cfg={};try{cfg=JSON.parse(localStorage.getItem('cfg')||'{}')}catch(e){}
 let lang=(navigator.language||'').slice(0,2)==='he'?'he':'en';try{lang=localStorage.getItem('lang')||lang}catch(e){}
 const t=k=>T[lang][k];
@@ -154,19 +157,20 @@ async function init(){
 
 async function touch(name,extra){
   const it=getItem(name),now=Date.now();
-  if(it){const d={t:now};if(extra&&extra.buy)d.buys=(it.buys||[]).slice(-9).concat(now);else d.n=(it.n||0)+1;await upd('items',it.id,d)}
-  else await db.collection('items').add({name,n:1,t:now,cat:guessCat(name),buys:extra&&extra.buy?[now]:[]}).catch(fail);
+  if(it){const d={t:now};if(extra&&extra.store)d.store=extra.store;if(extra&&extra.buy)d.buys=(it.buys||[]).slice(-9).concat(now);else d.n=(it.n||0)+1;await upd('items',it.id,d)}
+  else await db.collection('items').add({name,n:1,t:now,cat:guessCat(name),store:(extra&&extra.store)||'',buys:extra&&extra.buy?[now]:[]}).catch(fail);
 }
-async function add(col,name,qty,unit,exp,min,catOv){
+async function add(col,name,qty,unit,exp,min,catOv,storeOv){
   name=String(name||'').trim();if(!name||!db)return;
   qty=Number(qty)||1;
   const arr=col==='list'?list.filter(x=>!x.done):stock;
   const ex=arr.find(x=>norm(x.name)===norm(name));
   const cat=catOv||(getItem(name)||{}).cat||guessCat(name);
+  const store=col==='list'?(storeOv||(getItem(name)||{}).store||''):'';
   try{
-    if(ex)await db.doc(col+'/'+ex.id).update({qty:(ex.qty||1)+qty});
-    else await db.collection(col).add(col==='list'?{name,qty,done:false,t:Date.now(),cat}:{name,qty,unit:unit||'',expiry:exp||estExp(name,cat),est:!exp&&!!estExp(name,cat),min:Number(min)||1,t:Date.now(),cat});
-    await touch(name);{const it=getItem(name);if(catOv&&it&&it.cat!==catOv)await upd('items',it.id,{cat:catOv})}
+    if(ex)await db.doc(col+'/'+ex.id).update(Object.assign({qty:(ex.qty||1)+qty},storeOv&&col==='list'?{store:storeOv}:{}));
+    else await db.collection(col).add(col==='list'?{name,qty,done:false,t:Date.now(),cat,store}:{name,qty,unit:unit||'',expiry:exp||estExp(name,cat),est:!exp&&!!estExp(name,cat),min:Number(min)||1,t:Date.now(),cat});
+    await touch(name,col==='list'&&storeOv?{store:storeOv}:undefined);{const it=getItem(name);if(catOv&&it&&it.cat!==catOv)await upd('items',it.id,{cat:catOv})}
   }catch(e){fail()}
 }
 async function bought(x){await upd('list',x.id,{done:true});await touch(x.name,{buy:true})}
@@ -198,6 +202,23 @@ function suggestions(){
   return out.slice(0,5);
 }
 
+let selStore=null,groupBy='store';try{groupBy=localStorage.getItem('gb')||'store'}catch(e){}
+function allStores(){
+  const m=new Map(),put=x=>{x=String(x||'').trim();if(x&&!m.has(x.toLowerCase()))m.set(x.toLowerCase(),x)};
+  items.forEach(i=>put(i.store));list.forEach(x=>put(x.store));
+  if(!m.size)(lang==='he'?['סופרמרקט','חישוק']:['Supermarket','Hishuk']).forEach(put);
+  put(selStore);return[...m.values()];
+}
+function cycleStore(x){
+  const st=allStores().concat(['']),s=st[(st.indexOf(x.store||'')+1)%st.length];
+  upd('list',x.id,{store:s});const it=getItem(x.name);if(it&&s)upd('items',it.id,{store:s});
+}
+function renderStores(){
+  const box=$('#stores');box.textContent='';if(view!=='list')return;
+  const q=$('#q').value.trim(),cur=selStore!==null?selStore:((getItem(q)||{}).store||'');
+  allStores().forEach(s=>box.append(btn('chip'+(s===cur?' on':''),s,()=>{selStore=selStore===s?null:s;renderStores()})));
+  box.append(btn('chip',t('addstore'),()=>{const n=(prompt(t('newstore'))||'').trim();if(n){selStore=n;renderStores()}}));
+}
 let manualCat=null;
 function renderCats(){
   const box=$('#cats');box.textContent='';
@@ -205,12 +226,12 @@ function renderCats(){
   const cur=manualCat||(getItem(q)||{}).cat||guessCat(q);
   CATS.forEach(c=>box.append(btn('chip'+(c===cur?' on':''),t('cat')[c],()=>{manualCat=manualCat===c?null:c;renderCats()})));
 }
-function renderSug(){renderCats();
+function renderSug(){renderCats();renderStores();
   const q=norm($('#q').value),box=$('#sug');box.textContent='';
   let src=q?items.filter(i=>norm(i.name).includes(q)):[...items].sort((a,b)=>(b.t||0)-(a.t||0));
   src=src.slice(0,q?6:12);if(!src.length)return;
   if(!q)box.append(mk('div','lbl',t('recent')));
-  src.forEach(i=>{const b=btn('chip',i.name,async()=>{await add(view,i.name,1);$('#q').value='';render()});b.dir='auto';box.append(b)});
+  src.forEach(i=>{const b=btn('chip',i.name,async()=>{await add(view,i.name,1,'','',undefined,undefined,selStore);selStore=null;$('#q').value='';render()});b.dir='auto';box.append(b)});
 }
 function tile(ico,num,label,sub,fn,cls){
   const b=btn('tile '+(cls||''),'',fn);b.append(mk('div','ico',ico));
@@ -230,7 +251,7 @@ function renderHome(box){
   const c=mk('div','card'),sg=suggestions();
   if(!sg.length)c.append(mk('div','empty',t('nosug')));
   sg.forEach(({i,why})=>{
-    const r=mk('div','item'),w=mk('span','name',i.name);w.dir='auto';w.append(mk('small','',why));r.append(w);
+    const r=mk('div','item'),w=mk('span','name',i.name);w.dir='auto';w.append(mk('small','',why+(i.store?' · '+i.store:'')));r.append(w);
     r.append(btn('ib','+',()=>add('list',i.name,1),t('add')),btn('ib x','✕',()=>upd('items',i.id,{snooze:Date.now()+3*864e5}),t('later')));
     c.append(r);
   });
@@ -244,12 +265,21 @@ function row(x,col,done){
 function renderList(box){
   const todo=list.filter(x=>!x.done).sort((a,b)=>(a.t||0)-(b.t||0)),got=list.filter(x=>x.done);
   if(!todo.length)box.append(Object.assign(mk('div','empty'),{textContent:t('nothing')}));
-  CATS.forEach(cat=>{
-    const gr=todo.filter(x=>(x.cat||'other')===cat);if(!gr.length)return;
-    box.append(mk('h2','',t('cat')[cat]));const c=mk('div','card');
-    gr.forEach(x=>{const[r,n]=row(x,'list');r.append(n);if(x.qty>1)r.append(mk('span','pill','×'+x.qty));r.append(btn('cat',t('cat')[x.cat||'other'],()=>cycleCat('list',x)),btn('ib x','✕',()=>del('list',x.id),'✕'));c.append(r)});
-    box.append(c);
-  });
+  const sg=mk('div','seg');
+  [['store',t('bystore')],['cat',t('bycat')]].forEach(([k,n])=>sg.append(btn(groupBy===k?'on':'',n,()=>{groupBy=k;try{localStorage.setItem('gb',k)}catch(e){}render()})));
+  box.append(sg);
+  const rowOf=x=>{
+    const[r,n]=row(x,'list');r.append(n);if(x.qty>1)r.append(mk('span','pill','×'+x.qty));
+    r.append(groupBy==='cat'?btn('cat',x.store||t('anystore'),()=>cycleStore(x)):btn('cat',t('cat')[x.cat||'other'],()=>cycleCat('list',x)),btn('ib x','✕',()=>del('list',x.id),'✕'));
+    return r};
+  const ci=x=>CATS.indexOf(x.cat||'other');
+  if(groupBy==='cat'){
+    CATS.forEach(cat=>{const gr=todo.filter(x=>(x.cat||'other')===cat);if(!gr.length)return;box.append(mk('h2','',t('cat')[cat]));const c=mk('div','card');gr.forEach(x=>c.append(rowOf(x)));box.append(c)});
+  }else{
+    [...new Set(todo.map(x=>x.store||''))].sort((p,q)=>p===''?1:q===''?-1:p.localeCompare(q)).forEach(st=>{
+      const gr=todo.filter(x=>(x.store||'')===st).sort((p,q)=>ci(p)-ci(q)||(p.t||0)-(q.t||0));
+      box.append(mk('h2','',st||t('anystore')));const c=mk('div','card');gr.forEach(x=>c.append(rowOf(x)));box.append(c)});
+  }
   if(got.length){
     box.append(mk('h2','',t('bought')));const g=mk('div','card');
     got.forEach(x=>{const[r,n]=row(x,'list',true);r.append(n);if(x.qty>1)r.append(mk('span','pill','×'+x.qty));g.append(r)});
@@ -302,8 +332,8 @@ function render(){
   ({home:renderHome,list:renderList,stock:renderStock,set:renderSettings})[view](box);
 }
 async function submit(){
-  await add(view,$('#q').value,$('#n').value,$('#u').value,$('#e').value,undefined,manualCat);
-  manualCat=null;$('#q').value='';$('#n').value='1';$('#u').value='';$('#e').value='';render();$('#q').focus();
+  await add(view,$('#q').value,$('#n').value,$('#u').value,$('#e').value,undefined,manualCat,selStore);
+  manualCat=null;selStore=null;$('#q').value='';$('#n').value='1';$('#u').value='';$('#e').value='';render();$('#q').focus();
 }
 $('#add').onclick=submit;
 $('#q').addEventListener('input',renderSug);
