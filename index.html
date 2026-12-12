@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Home</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3f5d46">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f2ee;--card:#fff;--ink:#242622;--mut:#8a8a82;--acc:#3f5d46;--accink:#fff;--line:#e6e2da;--warn:#c8553d;--tile:#f2e5dd;--orange:#d97757;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#181a18;--card:#242724;--ink:#ecebe6;--mut:#9a9a94;--acc:#86b596;--accink:#12201a;--line:#383b38;--warn:#e07a62;--tile:#3a2e28;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#181a18;--card:#242724;--ink:#ecebe6;--mut:#9a9a94;--acc:#86b596;--accink:#12201a;--line:#383b38;--warn:#e07a62;--tile:#3a2e28;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:560px;margin:0 auto;padding:16px 16px 110px}
+button{font:inherit;color:inherit;cursor:pointer}
+.serif{font-family:Georgia,"Times New Roman",serif}
+.hero{border-radius:24px;padding:24px 22px;color:#fff;background:linear-gradient(120deg,#3f5d46,#6f6a48);margin-bottom:14px}
+.hero h1{margin:0;font-size:32px;font-weight:400}
+.hero p{margin:4px 0 0;opacity:.8;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:8px}
+.tile{display:block;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;min-height:150px;transition:transform .1s}
+.tile:active{transform:scale(.97)}
+.tile.add{background:var(--tile)}
+.ico{width:48px;height:48px;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:12px}
+.tile.add .ico{background:var(--orange);color:#fff;font-size:26px}
+.num{font-size:44px;line-height:1;font-weight:300}
+.tl{margin-top:6px;font-size:15px}.tl small{color:var(--mut);font-size:15px}
+h2{font:400 20px Georgia,serif;margin:20px 4px 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 12px;margin-bottom:12px}
+.addc{padding:12px}
+.row{display:flex;gap:8px}
+input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink)}
+.qty{width:70px;flex:none}
+.go{min-height:46px;padding:0 18px;border:0;border-radius:12px;background:var(--acc);color:var(--accink);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.lbl{width:100%;font-size:12px;color:var(--mut)}
+.chip.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.chip{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:18px;background:var(--bg)}
+details{margin-top:10px;color:var(--mut)}details .row{margin-top:8px}
+.item{display:flex;align-items:center;gap:10px;min-height:54px;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.name{flex:1;overflow-wrap:anywhere}.name small{display:block;color:var(--mut);font-size:13px}
+.done .name{text-decoration:line-through;color:var(--mut)}
+.ck{width:30px;height:30px;flex:none;border-radius:50%;border:2px solid var(--acc);background:transparent;color:var(--accink)}
+.done .ck{background:var(--acc)}
+.pill{font-size:14px;color:var(--mut);min-width:26px;text-align:center}
+.cat{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:10px;padding:2px 8px;background:transparent}
+.ib{min-width:40px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.x{color:var(--warn)}.low{color:var(--warn)}
+.empty,#status{color:var(--mut);text-align:center;padding:14px}
+.bar{display:flex;gap:8px;margin-bottom:12px}
+.bar button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.seg{display:flex;gap:8px;margin:8px 0 4px}.seg button{flex:1;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.seg .on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mut);min-height:52px}
+nav button span{font-size:20px}nav .on{color:var(--acc);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <div id="status">…</div>
+  <div class="card addc" id="addc">
+    <div class="row">
+      <input id="q" dir="auto" autocomplete="off">
+      <input id="n" class="qty" type="number" min="1" value="1" inputmode="numeric" aria-label="Qty">
+      <button class="go" id="add"></button>
+    </div>
+    <div class="chips" id="cats"></div>
+    <div class="chips" id="sug"></div>
+    <details><summary id="more"></summary>
+      <div class="row"><input id="u" dir="auto"><input id="e" type="date" aria-label="Expiry"></div>
+    </details>
+  </div>
+  <div id="out"></div>
+</main>
+<nav id="nav"></nav>
+<script>
+const $=s=>document.querySelector(s);
+const VER='v0.5',VERDATE='2026-11-24';
+const CATS=['produce','dairy','meat','bakery','pantry','frozen','drinks','cleaning','household','other'];
+const KW={produce:'apple banana tomato cucumber lettuce onion potato carrot lemon pepper garlic fruit עגבני מלפפון בצל תפוח בננה חסה גזר לימון פלפל שום פירות ירק',dairy:'milk cheese yogurt yoghurt butter cream egg חלב גבינה יוגורט חמאה שמנת ביצ קוטג',meat:'chicken beef fish meat salmon turkey עוף בשר דג סלמון הודו שניצל',bakery:'bread pita bagel cake roll לחם פיתה בגט עוג לחמני',pantry:'rice pasta flour sugar oil salt cereal beans אורז פסטה קמח סוכר שמן מלח דגני',frozen:'frozen ice גלידה קפוא',drinks:'water juice coffee tea beer wine soda מים מיץ קפה תה בירה יין',cleaning:'soap detergent bleach shampoo סבון אבקת מנקה שמפו',household:'paper foil bag battery bulb נייר שקית סוללה'};
+const SL=[['onion potato בצל תפוחי',30],['lettuce חסה',5],['tomato cucumber עגבני מלפפון',7],['banana בננה',5],['apple תפוח',21],['carrot גזר',21],['lemon לימון',21],['milk חלב',14],['yogurt yoghurt יוגורט',14],['cream שמנת',10],['cheese גבינה',30],['egg ביצ',28],['butter חמאה',60],['pita פיתה',4],['bread לחם',5]];
+const SLC={produce:7,dairy:14,meat:3,bakery:5,pantry:365,frozen:90,drinks:180};
+function estExp(name,cat){const toks=String(name||'').trim().toLowerCase().split(/\s+/);let d=0;for(const[k,v]of SL){const ws=k.split(' ');if(toks.some(w=>ws.some(p=>w.startsWith(p)))){d=v;break}}if(!d)d=SLC[cat]||0;return d?new Date(Date.now()+d*864e5).toISOString().slice(0,10):''}
+const T={en:{home:'Home',groceries:'Groceries',inventory:'Inventory',settings:'Settings',tobuy:'To buy',onlist:'on the list',low:'Low stock',runout:'running out',exp:'Expiring',soon:'within a week',addsome:'Add something',toshared:'to the shared list',sugg:'Suggested for your list',add:'Add',ph:'Add an item…',more:'More options',unit:'Unit (kg, L, pack)',min:'Low at (qty)',recent:'Recent',nothing:'Nothing to buy. Type an item above.',empty:'Nothing here yet. Add what you have at home.',bought:'Bought',move:'Move to inventory',clear:'Clear bought',lang:'Language',showall:'Show all',nosug:'No suggestions yet. They appear as you buy.',later:'Not now',why:'Usually bought every {d} days, last {l} days ago',lowwhy:'Running low at home',ver:'Version',err:'Couldn’t save. You may only have view access.',sign:'Sign in to claude.ai to use the shared data.',slow:'Can’t reach the data yet…',expl:'exp',hello:'Shared household',cat:{produce:'Produce',dairy:'Dairy',meat:'Meat & fish',bakery:'Bakery',pantry:'Pantry',frozen:'Frozen',drinks:'Drinks',cleaning:'Cleaning',household:'Household',other:'Other'}},
+he:{home:'בית',groceries:'קניות',inventory:'מלאי',settings:'הגדרות',tobuy:'לקנות',onlist:'ברשימה',low:'מלאי נמוך',runout:'עומד להיגמר',exp:'פג תוקף',soon:'בשבוע הקרוב',addsome:'הוסיפו משהו',toshared:'לרשימה המשותפת',sugg:'מוצע לרשימה',add:'הוספה',ph:'הוסיפו פריט…',more:'אפשרויות נוספות',unit:'יחידה (ק״ג, ליטר)',min:'נמוך מ־ (כמות)',recent:'אחרונים',nothing:'אין מה לקנות. הקלידו פריט למעלה.',empty:'עדיין ריק. הוסיפו מה שיש בבית.',bought:'נקנה',move:'העברה למלאי',clear:'ניקוי',lang:'שפה',showall:'הצג הכול',nosug:'אין הצעות עדיין. הן יופיעו אחרי כמה קניות.',later:'לא עכשיו',why:'בדרך כלל נקנה כל {d} ימים, לפני {l} ימים',lowwhy:'עומד להיגמר בבית',ver:'גרסה',err:'השמירה נכשלה. ייתכן שיש לך הרשאת צפייה בלבד.',sign:'התחברו ל־claude.ai כדי להשתמש בנתונים המשותפים.',slow:'עדיין אין חיבור לנתונים…',expl:'תוקף',hello:'משק בית משותף',cat:{produce:'פירות וירקות',dairy:'מוצרי חלב',meat:'בשר ודגים',bakery:'מאפים',pantry:'מזווה',frozen:'קפואים',drinks:'משקאות',cleaning:'ניקיון',household:'לבית',other:'אחר'}}};
+Object.assign(T.en,{setup:'Connect your Google Sheet in Settings.',conn:'Connection',url:'Web app URL (https://script.google.com/…)',key:'Secret key',save:'Save and reconnect'});
+Object.assign(T.he,{setup:'חברו את הגיליון של גוגל בהגדרות.',conn:'חיבור',url:'כתובת ה־Web app‏ (https://script.google.com/…)',key:'מפתח סודי',save:'שמירה וחיבור מחדש'});
+let cfg={};try{cfg=JSON.parse(localStorage.getItem('cfg')||'{}')}catch(e){}
+let lang=(navigator.language||'').slice(0,2)==='he'?'he':'en';try{lang=localStorage.getItem('lang')||lang}catch(e){}
+const t=k=>T[lang][k];
+let db=null,view='home',filt=null,list=[],stock=[],items=[];
+const norm=s=>String(s||'').trim().toLowerCase();
+function mk(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function btn(cls,txt,fn,label){const b=mk('button',cls,txt);if(label)b.setAttribute('aria-label',label);b.onclick=fn;return b}
+const stat=m=>{$('#status').textContent=m||''};
+function guessCat(name){const toks=norm(name).split(/\s+/);for(const c in KW){const ws=KW[c].split(' ');if(toks.some(k=>ws.some(w=>k.startsWith(w))))return c}return 'other'}
+const getItem=n=>items.find(x=>norm(x.name)===norm(n));
+const fail=()=>stat(t('err'));
+const upd=(col,id,d)=>db.doc(col+'/'+id).update(d).catch(fail);
+const del=(col,id)=>db.doc(col+'/'+id).delete().catch(fail);
+
+function makeDb(url,key){
+  const cache={list:[],stock:[],items:[]},subs={list:[],stock:[],items:[]};
+  let loaded=false,busy=0,timer=null;
+  const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  const snap=c=>({docs:cache[c].map(r=>({id:r.id,data:()=>{const d=Object.assign({},r);delete d.id;return d}}))});
+  const emit=c=>{if(loaded)subs[c].forEach(f=>f(snap(c)))};
+  async function call(body){
+    const r=await fetch(url,{method:'POST',body:JSON.stringify(Object.assign({key},body))});
+    const j=await r.json();if(!j.ok)throw new Error(j.error||'request failed');return j;
+  }
+  async function pull(){
+    const r=await fetch(url+(url.includes('?')?'&':'?')+'key='+encodeURIComponent(key));
+    const j=await r.json();if(!j.ok)throw new Error(j.error||'request failed');
+    for(const c in cache){cache[c]=j.data[c]||[]}
+    loaded=true;for(const c in cache)emit(c);
+  }
+  async function write(c,body){
+    busy++;
+    try{await call(Object.assign({col:c},body))}
+    catch(e){busy--;try{await pull()}catch(x){}throw e}
+    busy--;
+  }
+  return{
+    async start(){
+      await pull();
+      const tick=()=>{if(!busy&&!document.hidden)pull().catch(()=>{})};
+      timer=setInterval(tick,8000);
+      document.addEventListener('visibilitychange',tick);
+    },
+    collection(c){return{
+      onSnapshot(cb){subs[c].push(cb);if(loaded)cb(snap(c));return()=>{}},
+      async add(d){const id=uid();cache[c].push(Object.assign({id},d));emit(c);await write(c,{op:'set',id,data:d});return{id}}
+    }},
+    doc(p){const[c,id]=p.split('/');return{
+      async update(d){const r=cache[c].find(x=>x.id===id);if(r)Object.assign(r,d);emit(c);await write(c,{op:'merge',id,data:d})},
+      async delete(){cache[c]=cache[c].filter(x=>x.id!==id);emit(c);await write(c,{op:'delete',id})}
+    }}
+  };
+}
+
+async function init(){
+  if(!cfg.url||!cfg.key){view='set';render();stat(t('setup'));return}
+  db=makeDb(cfg.url,cfg.key);
+  const timer=setTimeout(()=>stat(t('slow')),10000);
+  const sub=(name,set)=>db.collection(name).onSnapshot(s=>{clearTimeout(timer);stat('');set(s.docs.map(d=>Object.assign({id:d.id},d.data())));render()});
+  sub('list',v=>list=v);sub('stock',v=>stock=v);sub('items',v=>items=v);
+  try{await db.start()}catch(e){clearTimeout(timer);stat('Connection error: '+e.message)}
+}
+
+async function touch(name,extra){
+  const it=getItem(name),now=Date.now();
+  if(it){const d={t:now};if(extra&&extra.buy)d.buys=(it.buys||[]).slice(-9).concat(now);else d.n=(it.n||0)+1;await upd('items',it.id,d)}
+  else await db.collection('items').add({name,n:1,t:now,cat:guessCat(name),buys:extra&&extra.buy?[now]:[]}).catch(fail);
+}
+async function add(col,name,qty,unit,exp,min,catOv){
+  name=String(name||'').trim();if(!name||!db)return;
+  qty=Number(qty)||1;
+  const arr=col==='list'?list.filter(x=>!x.done):stock;
+  const ex=arr.find(x=>norm(x.name)===norm(name));
+  const cat=catOv||(getItem(name)||{}).cat||guessCat(name);
+  try{
+    if(ex)await db.doc(col+'/'+ex.id).update({qty:(ex.qty||1)+qty});
+    else await db.collection(col).add(col==='list'?{name,qty,done:false,t:Date.now(),cat}:{name,qty,unit:unit||'',expiry:exp||estExp(name,cat),est:!exp&&!!estExp(name,cat),min:Number(min)||1,t:Date.now(),cat});
+    await touch(name);{const it=getItem(name);if(catOv&&it&&it.cat!==catOv)await upd('items',it.id,{cat:catOv})}
+  }catch(e){fail()}
+}
+async function bought(x){await upd('list',x.id,{done:true});await touch(x.name,{buy:true})}
+async function moveBought(){
+  for(const x of list.filter(x=>x.done)){
+    const ex=stock.find(s=>norm(s.name)===norm(x.name));
+    if(ex)await upd('stock',ex.id,Object.assign({qty:(ex.qty||0)+(x.qty||1)},ex.est||!ex.expiry?{expiry:estExp(x.name,x.cat||guessCat(x.name)),est:true}:{}));
+    else await db.collection('stock').add({name:x.name,qty:x.qty||1,unit:'',expiry:estExp(x.name,x.cat||guessCat(x.name)),est:true,min:1,t:Date.now(),cat:x.cat||guessCat(x.name)}).catch(fail);
+    await del('list',x.id);
+  }
+}
+function cycleCat(col,x){
+  const c=CATS[(CATS.indexOf(x.cat||'other')+1)%CATS.length];
+  upd(col,x.id,{cat:c});const it=getItem(x.name);if(it)upd('items',it.id,{cat:c});
+}
+const isLow=x=>(x.qty||0)<=(x.min==null?1:x.min);
+const isExp=x=>x.expiry&&new Date(x.expiry)<=new Date(Date.now()+7*864e5);
+function suggestions(){
+  const now=Date.now(),D=864e5,out=[],onList=new Set(list.filter(x=>!x.done).map(x=>norm(x.name)));
+  items.forEach(i=>{
+    if(onList.has(norm(i.name))||(i.snooze||0)>now)return;
+    const st=stock.find(s=>norm(s.name)===norm(i.name));
+    if(st&&isLow(st)){out.push({i,why:t('lowwhy')});return}
+    const b=i.buys||[];if(b.length<3||(st&&!isLow(st)))return;
+    let sum=0;for(let k=1;k<b.length;k++)sum+=(b[k]-b[k-1])/D;
+    const avg=sum/(b.length-1),last=(now-b[b.length-1])/D;
+    if(avg>=.5&&last>=avg*.8)out.push({i,why:t('why').replace('{d}',Math.round(avg)).replace('{l}',Math.round(last))});
+  });
+  return out.slice(0,5);
+}
+
+let manualCat=null;
+function renderCats(){
+  const box=$('#cats');box.textContent='';
+  const q=$('#q').value.trim();if(!q&&!manualCat)return;
+  const cur=manualCat||(getItem(q)||{}).cat||guessCat(q);
+  CATS.forEach(c=>box.append(btn('chip'+(c===cur?' on':''),t('cat')[c],()=>{manualCat=manualCat===c?null:c;renderCats()})));
+}
+function renderSug(){renderCats();
+  const q=norm($('#q').value),box=$('#sug');box.textContent='';
+  let src=q?items.filter(i=>norm(i.name).includes(q)):[...items].sort((a,b)=>(b.t||0)-(a.t||0));
+  src=src.slice(0,q?6:12);if(!src.length)return;
+  if(!q)box.append(mk('div','lbl',t('recent')));
+  src.forEach(i=>{const b=btn('chip',i.name,async()=>{await add(view,i.name,1);$('#q').value='';render()});b.dir='auto';box.append(b)});
+}
+function tile(ico,num,label,sub,fn,cls){
+  const b=btn('tile '+(cls||''),'',fn);b.append(mk('div','ico',ico));
+  if(num!=null)b.append(mk('div','num serif',String(num)));
+  const l=mk('div','tl',label);if(sub)l.append(' · ',Object.assign(mk('small'),{textContent:sub}));
+  if(num==null)l.style.cssText='font-weight:600;font-size:18px;margin-top:22px';
+  b.append(l);return b;
+}
+function renderHome(box){
+  const h=mk('div','hero');h.append(mk('h1','serif',t('home')),mk('p','',t('hello')+' · '+VER));box.append(h);
+  const g=mk('div','grid');
+  g.append(tile('🧺',list.filter(x=>!x.done).length,t('tobuy'),t('onlist'),()=>go('list')));
+  g.append(tile('📦',stock.filter(isLow).length,t('low'),t('runout'),()=>{filt='low';go('stock')}));
+  g.append(tile('⏳',stock.filter(isExp).length,t('exp'),t('soon'),()=>{filt='exp';go('stock')}));
+  g.append(tile('+',null,t('addsome'),'',()=>{go('list');setTimeout(()=>$('#q').focus(),50)},'add'));
+  box.append(g,mk('h2','',t('sugg')));
+  const c=mk('div','card'),sg=suggestions();
+  if(!sg.length)c.append(mk('div','empty',t('nosug')));
+  sg.forEach(({i,why})=>{
+    const r=mk('div','item'),w=mk('span','name',i.name);w.dir='auto';w.append(mk('small','',why));r.append(w);
+    r.append(btn('ib','+',()=>add('list',i.name,1),t('add')),btn('ib x','✕',()=>upd('items',i.id,{snooze:Date.now()+3*864e5}),t('later')));
+    c.append(r);
+  });
+  box.append(c);
+}
+function row(x,col,done){
+  const r=mk('div','item'+(done?' done':''));
+  if(col==='list')r.append(btn('ck',done?'✓':'',()=>done?upd('list',x.id,{done:false}):bought(x),'✓'));
+  const n=mk('span','name',x.name);n.dir='auto';return[r,n];
+}
+function renderList(box){
+  const todo=list.filter(x=>!x.done).sort((a,b)=>(a.t||0)-(b.t||0)),got=list.filter(x=>x.done);
+  if(!todo.length)box.append(Object.assign(mk('div','empty'),{textContent:t('nothing')}));
+  CATS.forEach(cat=>{
+    const gr=todo.filter(x=>(x.cat||'other')===cat);if(!gr.length)return;
+    box.append(mk('h2','',t('cat')[cat]));const c=mk('div','card');
+    gr.forEach(x=>{const[r,n]=row(x,'list');r.append(n);if(x.qty>1)r.append(mk('span','pill','×'+x.qty));r.append(btn('cat',t('cat')[x.cat||'other'],()=>cycleCat('list',x)),btn('ib x','✕',()=>del('list',x.id),'✕'));c.append(r)});
+    box.append(c);
+  });
+  if(got.length){
+    box.append(mk('h2','',t('bought')));const g=mk('div','card');
+    got.forEach(x=>{const[r,n]=row(x,'list',true);r.append(n);if(x.qty>1)r.append(mk('span','pill','×'+x.qty));g.append(r)});
+    box.append(g);const bar=mk('div','bar');
+    bar.append(btn('',t('move'),moveBought),btn('',t('clear'),async()=>{for(const x of got)await del('list',x.id)}));box.append(bar);
+  }
+}
+function renderStock(box){
+  if(filt){const bar=mk('div','bar');bar.append(btn('',t('showall')+' ('+(filt==='low'?t('low'):t('exp'))+')',()=>{filt=null;render()}));box.append(bar)}
+  let arr=filt==='low'?stock.filter(isLow):filt==='exp'?stock.filter(isExp):stock;
+  if(!arr.length)box.append(mk('div','empty',t('empty')));
+  CATS.forEach(cat=>{
+    const gr=arr.filter(x=>(x.cat||'other')===cat).sort((a,b)=>norm(a.name).localeCompare(norm(b.name)));if(!gr.length)return;
+    box.append(mk('h2','',t('cat')[cat]));const c=mk('div','card');
+    gr.forEach(x=>{
+      const r=mk('div','item'),n=mk('span','name',x.name);n.dir='auto';
+      const sub=[x.unit,x.expiry?t('expl')+' '+(x.est?'~':'')+x.expiry:''].filter(Boolean).join(' · ');
+      const sm=mk('small','',sub||'+ '+t('expl'));sm.style.cursor='pointer';
+      sm.onclick=()=>{const di=document.createElement('input');di.type='date';di.value=x.expiry||'';di.style.cssText='min-height:36px;margin-top:4px';di.onchange=()=>upd('stock',x.id,{expiry:di.value,est:false});sm.replaceWith(di);try{di.showPicker()}catch(e){di.focus()}};
+      n.append(sm);
+      r.append(n);
+      r.append(btn('ib','−',()=>(x.qty||1)<=1?del('stock',x.id):upd('stock',x.id,{qty:x.qty-1}),'−'));
+      r.append(mk('span','pill'+(isLow(x)?' low':''),String(x.qty||1)));
+      r.append(btn('ib','+',()=>upd('stock',x.id,{qty:(x.qty||1)+1}),'+'),btn('ib','🛒',()=>add('list',x.name,1),t('tobuy')),btn('ib x','✕',()=>del('stock',x.id),'✕'));
+      c.append(r);
+    });
+    box.append(c);
+  });
+}
+function renderSettings(box){
+  box.append(mk('h2','',t('lang')));const s=mk('div','seg');
+  [['en','English'],['he','עברית']].forEach(([k,n])=>s.append(btn(lang===k?'on':'',n,()=>{lang=k;try{localStorage.setItem('lang',k)}catch(e){}render()})));
+  box.append(s,mk('h2','',t('conn')));
+  const cu=mk('input');cu.placeholder=t('url');cu.value=cfg.url||'';cu.dir='ltr';
+  const ck=mk('input');ck.placeholder=t('key');ck.value=cfg.key||'';ck.dir='ltr';ck.style.marginTop='8px';
+  const sv=btn('go',t('save'),()=>{try{localStorage.setItem('cfg',JSON.stringify({url:cu.value.trim(),key:ck.value.trim()}))}catch(e){}location.reload()});sv.style.marginTop='8px';
+  box.append(cu,ck,sv,mk('h2','',t('ver')),Object.assign(mk('div','empty'),{textContent:'Home '+VER+' · '+VERDATE}));
+}
+function go(v){view=v;if(v!=='stock')filt=null;render();window.scrollTo(0,0)}
+function render(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
+  $('#q').placeholder=t('ph');$('#add').textContent=t('add');$('#more').textContent=t('more');$('#u').placeholder=t('unit');
+  $('#addc').style.display=view==='list'||view==='stock'?'':'none';
+  $('#e').style.display=view==='stock'?'':'none';
+  const nav=$('#nav');nav.textContent='';
+  [['home','🏠'],['list','🧺'],['stock','📦'],['set','⚙️']].forEach(([k,i])=>{
+    const b=btn(view===k?'on':'','',()=>go(k));b.append(mk('span','',i),t({home:'home',list:'groceries',stock:'inventory',set:'settings'}[k]));nav.append(b)});
+  renderSug();
+  const box=$('#out');box.textContent='';
+  ({home:renderHome,list:renderList,stock:renderStock,set:renderSettings})[view](box);
+}
+async function submit(){
+  await add(view,$('#q').value,$('#n').value,$('#u').value,$('#e').value,undefined,manualCat);
+  manualCat=null;$('#q').value='';$('#n').value='1';$('#u').value='';$('#e').value='';render();$('#q').focus();
+}
+$('#add').onclick=submit;
+$('#q').addEventListener('input',renderSug);
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter')submit()});
+render();init();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
